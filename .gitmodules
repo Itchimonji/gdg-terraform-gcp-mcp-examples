@@ -2,3 +2,13 @@
 	path = .gemini/skills/google-skills
 	url = https://github.com/google/skills.git
 	branch = main
+[submodule ".agents/skills/google-skills"]
+	path = .agents/skills/google-skills
+	url = https://github.com/google/skills.git
+	branch = main
+[submodule ".agents/skills/caveman"]
+	path = .agents/skills/caveman
+	url = https://github.com/JuliusBrussee/caveman.git
+[submodule ".agents/vendor/antigravity-skills"]
+	path = .agents/vendor/antigravity-skills
+	url = https://github.com/rmyndharis/antigravity-skills.git
