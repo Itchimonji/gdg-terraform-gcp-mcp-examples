@@ -1,0 +1,45 @@
+# Copy this file to terraform.tfvars (git-ignored) and fill in your production values.
+#
+# First-time deployment note (Secret Manager):
+# Terraform provisions empty secret containers only — never store secret values in tfvars!
+# Populate secret versions out-of-band before deploying the Cloud Run revision:
+#   terraform apply -target=module.mcp_google_ads.module.secrets
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-prod-oauth-client-id --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-prod-oauth-client-secret --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-prod-developer-token --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-prod-refresh-token --data-file=- --project=<project_id>
+#   terraform apply
+
+project_id      = "my-gcp-project-prod"
+region          = "europe-west3"
+container_image = "europe-west3-docker.pkg.dev/my-gcp-project-prod/mcp-servers/google-ads-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+# Hardened ingress for IAP / Application Load Balancer (or INGRESS_TRAFFIC_INTERNAL_ONLY for VPC-only access).
+ingress = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+
+# Authorized agent service accounts invoking Cloud Run directly via IAM.
+authorized_invokers = [
+  "serviceAccount:ai-agent-orchestrator@my-gcp-project-prod.iam.gserviceaccount.com",
+]
+
+# Native Cloud Run IAP enabled for human / group access.
+enable_iap = true
+iap_authorized_principals = [
+  "group:google-ads-mcp-operators@example.com",
+  "serviceAccount:ai-agent-orchestrator@my-gcp-project-prod.iam.gserviceaccount.com",
+]
+
+# Optional EU multi-region secret replication and CMEK.
+secret_replication_locations = ["europe-west3", "europe-west1"]
+# kms_key_name = "projects/my-gcp-project-prod/locations/europe-west3/keyRings/mcp/cryptoKeys/mcp-google-ads"
+
+min_instance_count = 1
+max_instance_count = 20
+cpu_limit          = "2"
+memory_limit       = "1Gi"
+
+enable_gcp_data_access_audit_logs = true
+
+env_vars = {
+  GOOGLE_ADS_API_VERSION = "v19"
+}

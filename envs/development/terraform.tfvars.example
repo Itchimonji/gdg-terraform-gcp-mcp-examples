@@ -1,0 +1,35 @@
+# Copy this file to terraform.tfvars (git-ignored) and fill in your environment values.
+#
+# First-time deployment note (Secret Manager):
+# Terraform provisions empty secret containers only — never store secret values in tfvars!
+# Populate secret versions out-of-band before deploying the Cloud Run revision:
+#   terraform apply -target=module.mcp_google_ads.module.secrets
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-dev-oauth-client-id --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-dev-oauth-client-secret --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-dev-developer-token --data-file=- --project=<project_id>
+#   printf "%s" "<value>" | gcloud secrets versions add mcp-google-ads-dev-refresh-token --data-file=- --project=<project_id>
+#   terraform apply
+
+project_id      = "my-gcp-project-dev"
+region          = "europe-west3"
+container_image = "europe-west3-docker.pkg.dev/my-gcp-project-dev/mcp-servers/google-ads-mcp:dev"
+
+# Permissive ingress for dev testing while still requiring authenticated IAM tokens (never public).
+ingress = "INGRESS_TRAFFIC_ALL"
+
+authorized_invokers = [
+  "group:mcp-developers@example.com",
+  "serviceAccount:mcp-client-dev@my-gcp-project-dev.iam.gserviceaccount.com",
+]
+
+enable_iap                = false
+iap_authorized_principals = []
+
+min_instance_count = 0
+max_instance_count = 3
+cpu_limit          = "1"
+memory_limit       = "512Mi"
+
+env_vars = {
+  GOOGLE_ADS_API_VERSION = "v19"
+}

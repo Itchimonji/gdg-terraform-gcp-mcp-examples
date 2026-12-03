@@ -1,7 +1,3 @@
-[submodule ".gemini/skills/google-skills"]
-	path = .gemini/skills/google-skills
-	url = https://github.com/google/skills.git
-	branch = main
 [submodule ".agents/skills/google-skills"]
 	path = .agents/skills/google-skills
 	url = https://github.com/google/skills.git
